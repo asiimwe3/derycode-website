@@ -278,10 +278,23 @@ for p in POS:
         .replace("__EXP__",esc(p["experience_required"])).replace("__SKILLS__",esc(p["skills"]))
         .replace("__COMP__",esc(p["compensation"])).replace("__DEADLINE_PRETTY__",esc(__import__("datetime").datetime.strptime(p["deadline"],"%Y-%m-%d").strftime("%d %B %Y") if p.get("deadline") else "Open until filled")))
     d=f"careers/{p['slug']}"; os.makedirs(d,exist_ok=True)
+    import datetime as _dt
+    _types={"Full-time":"FULL_TIME","Part-time":"PART_TIME","Contract-based":"CONTRACTOR",
+            "Commission-based":"OTHER","Freelance and project-based":"CONTRACTOR","Internship":"INTERN"}
+    _desc=(f"{p['summary']}\n\nResponsibilities:\n{p['responsibilities']}\n\n"
+           f"Qualifications:\n{p['qualifications']}\n\nExperience: {p['experience_required']}\n\n"
+           f"Skills: {p['skills']}\n\nEngagement: {p['employment_type']}. {p['compensation']}")
     ld=json.dumps({"@context":"https://schema.org","@type":"JobPosting","title":p["title"],
-      "description":p["summary"],"employmentType":p["employment_type"],
-      "hiringOrganization":{"@type":"Organization","name":"DeryCode Technologies","sameAs":"https://derycode.online"},
-      "jobLocation":{"@type":"Place","address":{"@type":"PostalAddress","addressLocality":"Fort Portal","addressRegion":p["region"],"addressCountry":"UG"}},
+      "description":_desc,"datePosted":"2026-12-26",
+      "validThrough":(p["deadline"]+"T23:59:59+03:00") if p.get("deadline") else "2027-12-26T23:59:59+03:00",
+      "employmentType":_types.get(p["employment_type"],"OTHER"),
+      "identifier":{"@type":"PropertyValue","name":"DeryCode Technologies","value":p["slug"]},
+      "industry":"Information Technology",
+      "hiringOrganization":{"@type":"Organization","name":"DeryCode Technologies",
+        "sameAs":"https://derycode.online","logo":"https://derycode.online/logo.webp"},
+      "jobLocation":{"@type":"Place","address":{"@type":"PostalAddress","addressLocality":"Fort Portal",
+        "addressRegion":"Western Region","addressCountry":"UG"}},
+      "applicantLocationRequirements":{"@type":"Country","name":"Uganda"},
       "url":f"https://derycode.online/careers/{p['slug']}/","directApply":True})
     open(f"{d}/index.html","w").write(head(f"{p['title']} — DeryCode Technologies Careers",
       f"{p['title']} in the {p['department']} department at DeryCode Technologies, {p['location']}. {p['employment_type']}. Responsibilities, requirements and how to apply.",
