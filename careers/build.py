@@ -55,7 +55,7 @@ def dept_sections():
         items=[p for p in POS if p["department"]==d["name"]]
         rows="".join(f"""<a class="job" href="/careers/{p['slug']}/" data-job data-dept="{esc(d['name'])}" data-type="{esc(p['employment_type'])}" data-title="{esc(p['title'].lower())}">
 <div><h3>{esc(p['title'])}</h3>
-<div class="meta"><span class="tag grey" data-status="{esc(p['slug'])}">Expression of interest</span>
+<div class="meta"><span class="tag open" data-status="{esc(p['slug'])}">Open</span>
 <span>{esc(p['employment_type'])}</span><span>&middot;</span><span>{esc(p['location'])}</span></div></div>
 <span class="btn ghost sm">View role</span></a>""" for p in items)
         out.append(f"""<div id="dept-{d['code']}" data-deptblock data-dept="{esc(d['name'])}">
@@ -241,6 +241,7 @@ JOB=f"""<main id="main">
 <div class="eyebrow" style="color:#7FB6FF">__DEPT__ &middot; __CODE__</div>
 <h1 style="font-size:clamp(30px,4.6vw,46px)">__TITLE__</h1>
 <p class="sub" style="font-size:17px">__TYPE__ &middot; __LOCATION__ &middot; __REGION__</p>
+<div class="meta"><span class="tag open">Open</span><span class="tag">Deadline: __DEADLINE_PRETTY__</span></div>
 <div class="actions"><a class="btn light" href="/careers/?role=__SLUG__#apply">Apply for this role</a><a class="btn outline" href="/careers/#positions">All positions</a></div>
 </div></div></section>
 <section class="tight"><div class="wrap"></div></section>
@@ -260,7 +261,7 @@ JOB=f"""<main id="main">
 <dt>Region</dt><dd>__REGION__</dd>
 <dt>Engagement</dt><dd>__TYPE__</dd>
 <dt>Compensation</dt><dd>__COMP__</dd>
-<dt>Deadline</dt><dd>__DEADLINE__</dd>
+<dt>Application deadline</dt><dd>__DEADLINE_PRETTY__</dd>
 <dt>Reference</dt><dd>__SLUG__</dd>
 </dl>
 <a class="btn primary" style="width:100%;margin-top:8px" href="/careers/?role=__SLUG__#apply">Apply now</a>
@@ -275,7 +276,7 @@ for p in POS:
         .replace("__SLUG__",p["slug"]).replace("__SUMMARY__",esc(p["summary"]))
         .replace("__RESP__",esc(p["responsibilities"])).replace("__QUAL__",esc(p["qualifications"]))
         .replace("__EXP__",esc(p["experience_required"])).replace("__SKILLS__",esc(p["skills"]))
-        .replace("__COMP__",esc(p["compensation"])).replace("__DEADLINE__",esc(p["deadline"])))
+        .replace("__COMP__",esc(p["compensation"])).replace("__DEADLINE_PRETTY__",esc(__import__("datetime").datetime.strptime(p["deadline"],"%Y-%m-%d").strftime("%d %B %Y") if p.get("deadline") else "Open until filled")))
     d=f"careers/{p['slug']}"; os.makedirs(d,exist_ok=True)
     ld=json.dumps({"@context":"https://schema.org","@type":"JobPosting","title":p["title"],
       "description":p["summary"],"employmentType":p["employment_type"],

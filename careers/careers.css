@@ -203,3 +203,6 @@ header.site .brand-word{color:#fff}
 header.site .brand-word small{color:#8FA4C4}
 footer.site .brand-word{color:#fff}
 @media(max-width:520px){.brand-logo{width:32px;height:32px}.brand-word{font-size:1rem}}
+/* open status badge */
+.tag.open{background:#E6F6EC;color:#0B6B3A;border-color:#BFE6CF;font-weight:700}
+.tag.open::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#0B6B3A;margin-right:6px;vertical-align:middle}
