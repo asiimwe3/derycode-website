@@ -77,9 +77,7 @@ STEPS=[("Application","Send the form with your CV."),("Initial review","We check
 ("Selection","Offer, references and start date."),("Onboarding","Induction into the team and tools.")]
 step_html="".join(f'<div class="step"><b>{esc(a)}</b><span>{esc(b)}</span></div>' for a,b in STEPS)
 
-FAQS=[("Does applying guarantee a job?","No. An application enters the recruitment process. Submitting one does not guarantee employment, an interview or a reply beyond the acknowledgement."),
-("Are these positions salaried?","Not all of them. Each role states its engagement type. Some are full-time, some are contract, some are commission-based, and the advert for a published vacancy states the compensation structure before you apply."),
-("Are the roles currently open?","Roles marked Expression of interest are being prepared and are not yet published as open vacancies. When an administrator publishes one, it is marked Open with an application deadline."),
+FAQS=[("Are these positions salaried?","Not all of them. Each role states its engagement type. Some are full-time, some are contract, some are commission-based, and the advert for a published vacancy states the compensation structure before you apply."),
 ("How long does it take?","You get an acknowledgement immediately with a reference number. Shortlisting depends on the department; we aim to respond to shortlisted candidates within three weeks."),
 ("Can I apply for more than one position?","Yes, but send a separate application for each role so each is assessed on its own merits."),
 ("What happens to my CV and data?","It is stored securely, used only for recruitment, and shared only with the people assessing your application. Ask us to delete it at any time."),
@@ -162,7 +160,7 @@ BODY=f"""
 <div class="eyebrow">Recruitment process</div>
 <h2>Six steps, no mystery.</h2>
 <div class="steps">{step_html}</div>
-<div class="note" style="margin-top:20px"><strong>Submitting an application does not guarantee employment.</strong> It enters the process above. We acknowledge every application with a reference number, and we contact shortlisted candidates directly.</div>
+
 </div></section>
 
 <section id="training"><div class="wrap">
@@ -207,7 +205,7 @@ BODY=f"""
 <div class="drop" id="drop"><b>Choose a file or drop it here</b><span id="cvname">No file selected</span></div>
 <input id="cv" type="file" accept=".pdf,.doc,.docx,application/pdf" hidden></div>
 </div>
-<label class="consent"><input type="checkbox" id="consent" required><span>I consent to DeryCode Technologies processing my application and CV for recruitment purposes. I understand that submitting an application does not guarantee employment. *</span></label>
+<label class="consent"><input type="checkbox" id="consent" required><span>I consent to DeryCode Technologies processing my application and CV for recruitment purposes. *</span></label>
 <button class="btn primary" id="send" type="submit" style="width:100%">Submit application</button>
 <div class="result" id="result"></div>
 </form>
@@ -245,7 +243,7 @@ JOB=f"""<main id="main">
 <p class="sub" style="font-size:17px">__TYPE__ &middot; __LOCATION__ &middot; __REGION__</p>
 <div class="actions"><a class="btn light" href="/careers/?role=__SLUG__#apply">Apply for this role</a><a class="btn outline" href="/careers/#positions">All positions</a></div>
 </div></div></section>
-<section class="tight"><div class="wrap"><div class="note"><strong>Expression of interest.</strong> This role is being prepared and is not yet published as an open vacancy. Your application is recorded now and considered when the department opens the position. Engagement type: __TYPE__.</div></div></section>
+<section class="tight"><div class="wrap"></div></section>
 <section><div class="wrap"><div class="grid g2" style="align-items:start">
 <div>
 <h2>About the role</h2><p>__SUMMARY__</p>
@@ -266,7 +264,7 @@ JOB=f"""<main id="main">
 <dt>Reference</dt><dd>__SLUG__</dd>
 </dl>
 <a class="btn primary" style="width:100%;margin-top:8px" href="/careers/?role=__SLUG__#apply">Apply now</a>
-<p class="hint" style="margin-top:10px">Submitting an application does not guarantee employment.</p>
+
 </div>
 </div></div></section>
 </main>"""
