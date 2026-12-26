@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Recruitment dashboard — DeryCode Technologies</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/careers/careers.css">
+</head>
+<body>
+
+<header class="site"><div class="bar">
+  <a class="brand" href="/careers/"><span class="mark">DC</span><span>DeryCode<small>Recruitment</small></span></a>
+  <nav class="main" style="margin-left:auto">
+    <a href="/careers/">Public careers page</a>
+    <a href="#" id="signout" style="display:none">Sign out</a>
+  </nav>
+</div></header>
+
+<main class="wrap" style="padding:26px 22px 60px">
+  <h1 style="font-size:30px">Recruitment dashboard</h1>
+  <p class="muted" id="sub">Sign in to manage applications and vacancies.</p>
+
+  <!-- login -->
+  <div id="login" class="formcard" style="max-width:420px;margin-top:20px">
+    <label for="pw">Administrator password</label>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Password">
+    <p class="hint">Only authorised DeryCode administrators should use this page.</p>
+    <button class="btn primary" id="go" style="width:100%;margin-top:10px">Sign in</button>
+    <div class="result" id="loginmsg"></div>
+  </div>
+
+  <!-- app -->
+  <div id="panel" style="display:none">
+    <div class="adminbar">
+      <input id="search" type="search" placeholder="Search name, email, reference, phone" style="max-width:320px">
+      <select id="fstatus" style="max-width:200px">
+        <option value="">All statuses</option>
+        <option>Submitted</option><option>Under Review</option><option>Shortlisted</option>
+        <option>Interview Scheduled</option><option>Interviewed</option><option>Selected</option>
+        <option>Not Selected</option><option>Withdrawn</option>
+      </select>
+      <button class="btn ghost sm" id="reload">Refresh</button>
+      <button class="btn ghost sm" id="export">Export CSV</button>
+      <button class="btn ghost sm" id="tab-positions">Vacancies</button>
+      <span class="muted" id="tally" style="margin-left:auto"></span>
+    </div>
+
+    <div id="appsView">
+      <table class="tbl">
+        <thead><tr><th>Applicant</th><th>Position</th><th>Department</th><th>Location</th><th>Status</th><th>Received</th><th></th></tr></thead>
+        <tbody id="rows"><tr><td colspan="7" class="muted" style="padding:18px">Loading…</td></tr></tbody>
+      </table>
+    </div>
+
+    <div id="posView" style="display:none">
+      <p class="hint">Vacancies are drafts until published. Publishing is what makes a role appear as Open on the public careers page.</p>
+      <table class="tbl">
+        <thead><tr><th>Position</th><th>Department</th><th>Type</th><th>Status</th><th></th></tr></thead>
+        <tbody id="posrows"><tr><td colspan="5" class="muted" style="padding:18px">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- detail drawer -->
+<div class="drawer" id="drawer"><div class="panel">
+  <button class="btn ghost sm" id="close" style="float:right">Close</button>
+  <h3 id="dname">Applicant</h3>
+  <p class="muted" id="dref" style="margin-top:-6px"></p>
+  <div id="dbody"></div>
+</div></div>
+
+<script>
+(function () {
+  var API = "https://solene-aed9a259.base44.app/functions/careersApi";
+  var token = sessionStorage.getItem("dc_careers_token") || "";
+  var applications = [];
+  var current = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  function api(action, payload) {
+    return fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Object.assign({ action: action, token: token }, payload || {})),
+    }).then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); });
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function when(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    return isNaN(d) ? iso : d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  }
+
+  /* ---------- auth ---------- */
+  function signIn() {
+    var pw = $("pw").value;
+    if (!pw) return;
+    $("go").disabled = true;
+    fetch(API, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "admin.login", password: pw }) })
+      .then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
+      .then(function (res) {
+        if (res.s === 200 && res.d.token) {
+          token = res.d.token;
+          sessionStorage.setItem("dc_careers_token", token);
+          open();
+        } else {
+          $("loginmsg").className = "result bad";
+          $("loginmsg").textContent = res.d.error || "Sign in failed.";
+        }
+      })
+      .catch(function () {
+        $("loginmsg").className = "result bad";
+        $("loginmsg").textContent = "Could not reach the server.";
+      })
+      .finally(function () { $("go").disabled = false; });
+  }
+  $("go").addEventListener("click", signIn);
+  $("pw").addEventListener("keydown", function (e) { if (e.key === "Enter") signIn(); });
+  $("signout").addEventListener("click", function (e) {
+    e.preventDefault();
+    sessionStorage.removeItem("dc_careers_token");
+    token = "";
+    location.reload();
+  });
+
+  function open() {
+    $("login").style.display = "none";
+    $("panel").style.display = "";
+    $("signout").style.display = "";
+    $("sub").textContent = "Signed in. Applications are listed newest first.";
+    load();
+  }
+
+  /* ---------- applications ---------- */
+  function load() {
+    api("admin.applications", { status: $("fstatus").value, q: $("search").value })
+      .then(function (res) {
+        if (res.s === 401) { sessionStorage.removeItem("dc_careers_token"); return location.reload(); }
+        applications = res.d.applications || [];
+        render();
+      })
+      .catch(function () { $("rows").innerHTML = '<tr><td colspan="7" class="muted">Could not load.</td></tr>'; });
+  }
+
+  function render() {
+    $("tally").textContent = applications.length + " application" + (applications.length === 1 ? "" : "s");
+    if (!applications.length) {
+      $("rows").innerHTML = '<tr><td colspan="7" class="muted" style="padding:18px">No applications yet.</td></tr>';
+      return;
+    }
+    $("rows").innerHTML = applications.map(function (a) {
+      return '<tr><td class="who"><b>' + esc(a.full_name) + "</b><span>" + esc(a.email) + " · " + esc(a.phone) + "</span></td>" +
+        "<td>" + esc(a.position_title) + "</td><td>" + esc(a.department) + "</td>" +
+        "<td>" + esc(a.district || a.region) + "</td>" +
+        '<td><span class="tag">' + esc(a.status) + "</span></td>" +
+        "<td>" + when(a.created_date) + "</td>" +
+        '<td><button class="btn ghost sm" data-open="' + a.id + '">Open</button></td></tr>';
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-open]"), function (b) {
+      b.addEventListener("click", function () { detail(b.getAttribute("data-open")); });
+    });
+  }
+
+  /* ---------- detail ---------- */
+  function detail(id) {
+    api("admin.application", { id: id }).then(function (res) {
+      if (!res.d.ok) return;
+      current = res.d;
+      var a = res.d.application;
+      $("dname").textContent = a.full_name;
+      $("dref").textContent = a.reference + " · " + a.position_title + " · " + a.department;
+      var kv = [
+        ["Email", a.email], ["Phone", a.phone], ["District", a.district], ["Region", a.region],
+        ["Education", a.education_level], ["Qualifications", a.professional_qualifications],
+        ["Preference", a.employment_preference], ["Portfolio", a.portfolio_url],
+        ["Experience", a.experience_summary], ["Introduction", a.introduction],
+        ["Why join", a.why_join], ["CV", a.cv_file_name || "none attached"],
+        ["Received", when(a.created_date)],
+      ].map(function (p) {
+        return "<dt>" + esc(p[0]) + "</dt><dd>" + (p[1] ? esc(p[1]) : "—") + "</dd>";
+      }).join("");
+      var events = (res.d.events || []).map(function (e) {
+        return "<li><b>" + esc(e.to_status) + "</b> · " + when(e.created_date) +
+          (e.note ? "<br><span class='muted'>" + esc(e.note) + "</span>" : "") + "</li>";
+      }).join("");
+      var interviews = (res.d.interviews || []).map(function (i) {
+        return "<li><b>" + esc(i.scheduled_at) + "</b> · " + esc(i.mode) + " · " + esc(i.location) + "</li>";
+      }).join("");
+      $("dbody").innerHTML =
+        '<dl class="kv">' + kv + "</dl>" +
+        '<h3 style="margin-top:20px">Update status</h3>' +
+        '<select id="newstatus">' + ["Submitted","Under Review","Shortlisted","Interview Scheduled",
+          "Interviewed","Selected","Not Selected","Withdrawn"].map(function (s) {
+            return '<option' + (s === a.status ? " selected" : "") + ">" + s + "</option>";
+          }).join("") + "</select>" +
+        '<textarea id="note" placeholder="Internal note (optional)" style="margin-top:8px"></textarea>' +
+        '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' +
+        '<button class="btn primary sm" id="saveStatus">Save status</button>' +
+        '<button class="btn ghost sm" id="getCv">Download CV</button></div>' +
+        '<h3 style="margin-top:22px">Schedule interview</h3>' +
+        '<input id="ivWhen" type="datetime-local"><input id="ivWhere" placeholder="Location or link" style="margin-top:8px">' +
+        '<button class="btn ghost sm" id="saveIv" style="margin-top:8px">Schedule</button>' +
+        (interviews ? "<h3 style='margin-top:22px'>Interviews</h3><ul class='timeline'>" + interviews + "</ul>" : "") +
+        (events ? "<h3 style='margin-top:22px'>History</h3><ul class='timeline'>" + events + "</ul>" : "");
+      $("drawer").classList.add("on");
+
+      $("saveStatus").addEventListener("click", function () {
+        api("admin.status", { id: a.id, status: $("newstatus").value, note: $("note").value })
+          .then(function () { $("drawer").classList.remove("on"); load(); });
+      });
+      $("getCv").addEventListener("click", function () {
+        api("admin.cv", { id: a.id }).then(function (r) {
+          if (!r.d.ok) return alert(r.d.error || "No CV on file.");
+          var bin = atob(r.d.data_base64);
+          var bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          var url = URL.createObjectURL(new Blob([bytes], { type: r.d.mime }));
+          var link = document.createElement("a");
+          link.href = url;
+          link.download = r.d.file_name || "cv";
+          link.click();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        });
+      });
+      $("saveIv").addEventListener("click", function () {
+        if (!$("ivWhen").value) return alert("Choose a date and time.");
+        api("admin.interview", { id: a.id, reference: a.reference,
+          scheduled_at: $("ivWhen").value, location: $("ivWhere").value })
+          .then(function () { $("drawer").classList.remove("on"); load(); });
+      });
+    });
+  }
+  $("close").addEventListener("click", function () { $("drawer").classList.remove("on"); });
+
+  /* ---------- vacancies ---------- */
+  $("tab-positions").addEventListener("click", function () {
+    $("appsView").style.display = "none";
+    $("posView").style.display = "";
+    api("admin.positions").then(function (res) {
+      var ps = res.d.positions || [];
+      $("posrows").innerHTML = ps.map(function (p) {
+        return "<tr><td>" + esc(p.title) + "</td><td>" + esc(p.department) + "</td><td>" +
+          esc(p.employment_type) + '</td><td><span class="tag ' +
+          (p.status === "published" ? "green" : p.status === "closed" ? "grey" : "amber") + '">' +
+          esc(p.status) + "</span></td><td>" +
+          (p.status === "published"
+            ? '<button class="btn ghost sm" data-pos="' + p.id + '" data-to="paused">Pause</button>'
+            : '<button class="btn primary sm" data-pos="' + p.id + '" data-to="published">Publish</button>') +
+          "</td></tr>";
+      }).join("") || '<tr><td colspan="5" class="muted">No vacancies yet.</td></tr>';
+      Array.prototype.forEach.call(document.querySelectorAll("[data-pos]"), function (b) {
+        b.addEventListener("click", function () {
+          api("admin.position.save", { id: b.getAttribute("data-pos"), status: b.getAttribute("data-to") })
+            .then(function () { b.textContent = "Saved"; });
+        });
+      });
+    });
+  });
+
+  /* ---------- export ---------- */
+  $("export").addEventListener("click", function () {
+    api("admin.export").then(function (res) {
+      if (!res.d.ok) return;
+      var url = URL.createObjectURL(new Blob([res.d.csv], { type: "text/csv" }));
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "derycode-applications-" + new Date().toISOString().slice(0, 10) + ".csv";
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    });
+  });
+
+  $("reload").addEventListener("click", load);
+  $("fstatus").addEventListener("change", load);
+  var t;
+  $("search").addEventListener("input", function () { clearTimeout(t); t = setTimeout(load, 300); });
+
+  if (token) open();
+})();
+</script>
+</body>
+</html>
