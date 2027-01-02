@@ -126,8 +126,8 @@
       if (!d.ok) { say(out, d.error || 'Could not sign in.', false); return; }
       state.token = d.token;
       sessionStorage.setItem('dcn_token', d.token);
-      say(out, 'Signed in.', true);
-      loadMe();
+      say(out, 'Signed in. Your dashboard is below.', true);
+      loadMe(true);
     }).catch(function () { say(out, 'Network error. Try again.', false); });
   });
 
@@ -135,6 +135,8 @@
     state.token = null;
     sessionStorage.removeItem('dcn_token');
     $('#dashboard').classList.add('hidden');
+    $('#signin').classList.remove('hidden');
+    setNav(false);
     $('#signin').scrollIntoView({ behavior: 'smooth' });
   });
 
@@ -149,17 +151,39 @@
   });
 
   /* ---------- dashboard ---------- */
-  function loadMe() {
+  function loadMe(scroll) {
     if (!state.token) return;
     call({ action: 'me', token: state.token }).then(function (d) {
       if (!d.ok) {
         sessionStorage.removeItem('dcn_token');
         state.token = null;
+        var out = $('#login-result');
+        if (out) say(out, d.error || 'Session expired. Sign in again.', false);
+        $('#signin').classList.remove('hidden');
+        setNav(false);
         return;
       }
       state.me = d;
       renderMe(d);
+      setNav(true);
+      if (scroll) {
+        var dash = $('#dashboard');
+        dash.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var first = dash.querySelector('input,button');
+        if (first && first.focus) setTimeout(function () { first.focus({ preventScroll: true }); }, 400);
+      }
+    }).catch(function () {
+      var out = $('#login-result');
+      if (out) say(out, 'Network error. Try again.', false);
     });
+  }
+
+  /* the header link follows the session: Sign in, or My dashboard */
+  function setNav(signedIn) {
+    var a = $('#nav-signin');
+    if (!a) return;
+    a.textContent = signedIn ? 'My dashboard' : 'Sign in';
+    a.setAttribute('href', signedIn ? '#dashboard' : '#signin');
   }
 
   function renderMe(d) {
@@ -320,7 +344,7 @@
 
   /* resume session */
   var saved = sessionStorage.getItem('dcn_token');
-  if (saved) { state.token = saved; loadMe(); }
+  if (saved) { state.token = saved; loadMe(false); }
   var savedAdmin = sessionStorage.getItem('dcn_admin');
   if (savedAdmin) {
     state.adminToken = savedAdmin;
