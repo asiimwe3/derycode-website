@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeryCode Sales Network | Sell, build a team, earn commission</title>
+<meta name="description" content="Join the DeryCode Sales Network. Sell DeryCode products and services, build a team, and earn commission on revenue DeryCode actually collects. Free to join, no joining fee.">
+<link rel="canonical" href="https://derycode.online/network/">
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="/logo.webp">
+<meta property="og:title" content="DeryCode Sales Network">
+<meta property="og:description" content="Sell DeryCode products, build a team, earn commission on collected revenue. Free to join.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://derycode.online/network/">
+<link rel="stylesheet" href="/network/network.css">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="/">
+      <img src="/logo.webp" alt="DeryCode Technologies logo" width="36" height="36">
+      <span class="bw">Dery<span>Code</span><small>Sales Network</small></span>
+    </a>
+    <nav class="nav" id="topnav">
+      <a href="#how">How it works</a>
+      <a href="#ranks">Ranks</a>
+      <a href="#rates">Rates</a>
+      <a href="#training">Training</a>
+      <a href="#faq">Questions</a>
+      <a class="cta" href="#join">Join free</a>
+      <a href="#signin">Sign in</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">&#9776;</button>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="inner">
+    <div class="eyebrow">DeryCode Technologies · Uganda</div>
+    <h1>Sell real products. Build a real team. <span>Earn on revenue we collect.</span></h1>
+    <p class="lede">The DeryCode Sales Network is a commission network for people who sell DeryAccount, school systems, websites, mobile apps, subscriptions and IT deployments. Joining is free. Commission is paid on money DeryCode actually receives from a customer, never for recruiting people.</p>
+    <div class="actions">
+      <a class="btn light" href="#join">Join the network</a>
+      <a class="btn outline" href="#rates">See commission rates</a>
+    </div>
+    <ul class="facts" id="facts">
+      <li><b id="fact-agents">0</b><span>verified agents</span></li>
+      <li><b id="fact-products">0</b><span>products with published rates</span></li>
+      <li><b>0</b><span>joining fees, ever</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="how" class="pad">
+  <div class="wrap">
+    <div class="eyebrow">How it works</div>
+    <h2>Five steps from sign-up to your first payout</h2>
+    <ol class="steps">
+      <li><b>Register free.</b> Name, phone, district and a 4 digit PIN. You get an agent code and a referral code immediately.</li>
+      <li><b>Get verified.</b> A manager checks your details. You cannot sell before verification.</li>
+      <li><b>Complete training.</b> Onboarding and product knowledge first. Some products require the sales or ethics course.</li>
+      <li><b>Sell.</b> Record the sale with the customer, product and amount. Commission is calculated on the amount DeryCode collects.</li>
+      <li><b>Get paid.</b> Approved commissions become payable, then paid with a payment reference you can check.</li>
+    </ol>
+    <p class="note">An application or a recruit earns nothing on its own. Commission exists only where a customer paid DeryCode for a product or service.</p>
+  </div>
+</section>
+
+<section id="ranks" class="pad alt">
+  <div class="wrap">
+    <div class="eyebrow">Ranks</div>
+    <h2>Six ranks, promoted on performance</h2>
+    <div class="grid" id="ranks-grid"></div>
+    <p class="note">Promotion to Team Leader needs five verified direct agents, personal collected sales of at least UGX 500,000 and completed training, and it is approved by management. Recruiting people alone never earns commission and never buys a rank.</p>
+  </div>
+</section>
+
+<section id="rates" class="pad">
+  <div class="wrap">
+    <div class="eyebrow">Commission</div>
+    <h2>Published rates per product</h2>
+    <p class="lede">Rates apply to revenue collected by DeryCode, above the minimum for each product. Leadership override is paid to the upline when a team member sells.</p>
+    <div class="table-wrap"><table id="rates-table"><thead><tr><th>Product</th><th>Direct</th><th>Minimum collected</th></tr></thead><tbody><tr><td colspan="3">Loading rates…</td></tr></tbody></table></div>
+  </div>
+</section>
+
+<section id="training" class="pad alt">
+  <div class="wrap">
+    <div class="eyebrow">Training</div>
+    <h2>You are trained before you sell</h2>
+    <div class="grid" id="training-grid"></div>
+  </div>
+</section>
+
+<section id="join" class="pad">
+  <div class="wrap two">
+    <div>
+      <div class="eyebrow">Join</div>
+      <h2>Create your agent account</h2>
+      <p>Free, no joining fee, no purchase required. You need a telephone number and a 4 digit PIN. If someone invited you, their referral code is already filled in.</p>
+      <form id="join-form" class="card">
+        <label>Full name<input name="full_name" required autocomplete="name" placeholder="As it appears on your ID"></label>
+        <label>Telephone<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="0772 000 000"></label>
+        <label>Email (optional)<input name="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+        <div class="row">
+          <label>District<input name="district" placeholder="Kabarole"></label>
+          <label>Region
+            <select name="region">
+              <option value="">Choose</option>
+              <option>Central Uganda</option><option>Western Uganda</option><option>Eastern Uganda</option>
+              <option>Northern Uganda</option><option>West Nile</option>
+            </select>
+          </label>
+        </div>
+        <label>Referral code (optional)<input name="ref" id="ref-input" placeholder="REF-XXXXXX"></label>
+        <label>Choose a 4 digit PIN<input name="pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="1234"></label>
+        <label class="check"><input type="checkbox" name="consent" required><span>I agree that DeryCode may process my details for the sales network, and I understand commission is paid only on revenue collected from real sales.</span></label>
+        <button class="btn primary" type="submit">Create my account</button>
+        <div class="result" id="join-result" role="status"></div>
+      </form>
+    </div>
+    <div>
+      <div class="eyebrow">Sign in</div>
+      <h2>Agent dashboard</h2>
+      <form id="login-form" class="card">
+        <label>Telephone<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="0772 000 000"></label>
+        <label>PIN<input name="pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="1234"></label>
+        <button class="btn primary" type="submit">Sign in</button>
+        <div class="result" id="login-result" role="status"></div>
+      </form>
+      <p class="note">Managers: <a href="#admin">open the manager console</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="dashboard" class="pad alt hidden">
+  <div class="wrap">
+    <div class="dash-head">
+      <div>
+        <div class="eyebrow">Agent dashboard</div>
+        <h2 id="dash-name">Your network</h2>
+        <p id="dash-meta" class="muted"></p>
+      </div>
+      <button class="btn outline small" id="signout">Sign out</button>
+    </div>
+    <div class="stats" id="dash-stats"></div>
+    <div class="two">
+      <div class="card">
+        <h3>Your referral link</h3>
+        <p class="muted">Anyone who joins with this link becomes your direct agent.</p>
+        <div class="copyrow"><input id="ref-link" readonly><button class="btn primary small" id="copy-ref">Copy</button></div>
+        <h3 style="margin-top:18px">Promotion progress</h3>
+        <div id="promo"></div>
+      </div>
+      <div class="card">
+        <h3>Your team</h3>
+        <div id="team-list" class="list"></div>
+      </div>
+    </div>
+    <div class="two" style="margin-top:16px">
+      <div class="card"><h3>Sales</h3><div id="sales-list" class="list"></div></div>
+      <div class="card"><h3>Commission</h3><div id="comm-list" class="list"></div></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Training</h3>
+      <div id="training-list" class="list"></div>
+    </div>
+  </div>
+</section>
+
+<section id="admin" class="pad hidden">
+  <div class="wrap">
+    <div class="eyebrow">Manager console</div>
+    <h2>Network management</h2>
+    <form id="admin-form" class="card narrow">
+      <label>Manager password<input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn primary" type="submit">Open console</button>
+      <div class="result" id="admin-result" role="status"></div>
+    </form>
+    <div id="admin-panel" class="hidden">
+      <div class="stats" id="admin-stats"></div>
+      <div class="two">
+        <div class="card">
+          <h3>Record a sale</h3>
+          <form id="sale-form" class="stack">
+            <label>Agent code<input name="agent_code" required placeholder="DCA-XXXXX"></label>
+            <label>Product
+              <select name="product_code" id="sale-product"></select>
+            </label>
+            <label>Customer name<input name="customer_name" placeholder="Business or person"></label>
+            <label>Customer phone<input name="customer_phone" inputmode="tel" placeholder="07xx xxx xxx"></label>
+            <div class="row">
+              <label>Sale value (UGX)<input name="gross_amount" type="number" min="1" required></label>
+              <label>Collected (UGX)<input name="collected_amount" type="number" min="0" value="0"></label>
+            </div>
+            <label>Transaction reference<input name="reference" placeholder="Leave blank to generate"></label>
+            <button class="btn primary" type="submit">Record sale</button>
+            <div class="result" id="sale-result" role="status"></div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Approve or reverse</h3>
+          <form id="approve-form" class="stack">
+            <label>Sale reference<input name="reference" required placeholder="NS-XXXXXXXX"></label>
+            <div class="row">
+              <button class="btn primary" type="submit" name="op" value="approve">Approve and accrue</button>
+              <button class="btn outline" type="submit" name="op" value="reverse">Reverse sale</button>
+            </div>
+            <div class="result" id="approve-result" role="status"></div>
+          </form>
+          <h3 style="margin-top:18px">Agents</h3>
+          <form id="verify-form" class="stack">
+            <label>Agent code<input name="agent_code" required placeholder="DCA-XXXXX"></label>
+            <div class="row">
+              <button class="btn primary" type="submit" name="op" value="verify">Verify</button>
+              <button class="btn outline" type="submit" name="op" value="suspend">Suspend</button>
+            </div>
+            <div class="result" id="verify-result" role="status"></div>
+          </form>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>Commission ledger</h3>
+        <div id="admin-commissions" class="list"></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>Agents</h3>
+        <div id="admin-agents" class="list"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="pad alt">
+  <div class="wrap narrow-wrap">
+    <div class="eyebrow">Questions</div>
+    <h2>Straight answers</h2>
+    <div class="faq">
+      <details><summary>Do I pay to join?</summary><p>No. Joining is free. There is no joining fee, no compulsory purchase and no paid membership, and no rank can be bought.</p></details>
+      <details><summary>Do I earn for recruiting people?</summary><p>No. Recruitment earns nothing. You earn commission when a customer you or your team brought in pays DeryCode for a product or service, and only on the amount actually collected.</p></details>
+      <details><summary>When exactly is commission calculated?</summary><p>When a sale is approved and revenue has been collected. Unpaid invoices, quotes and pending sales produce nothing.</p></details>
+      <details><summary>What does a team leader earn?</summary><p>A leadership override on sales made by agents in their team, at the rate published for that product. The override is paid from the same collected revenue, not on top of the customer price.</p></details>
+      <details><summary>How do I get paid?</summary><p>Approved commissions become payable, then paid by mobile money or bank transfer with a payment reference. Disputes go to management and are recorded on the commission itself.</p></details>
+      <details><summary>Can I be my own customer?</summary><p>No. A sale to your own telephone number is refused, and artificial sales are reversed with the commission.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="brand" href="/" style="color:#fff"><img src="/logo.webp" alt="DeryCode Technologies logo" width="36" height="36"><span class="bw">Dery<span>Code</span><small>Sales Network</small></span></a>
+        <p class="muted">Innovate | Build | Transform. DeryCode Technologies, Fort Portal, Uganda.</p>
+      </div>
+      <div><h4>Network</h4><a href="#how">How it works</a><a href="#rates">Commission rates</a><a href="#training">Training</a><a href="#join">Join free</a></div>
+      <div><h4>Company</h4><a href="/about.html">About DeryCode</a><a href="/careers/">Careers</a><a href="/privacy.html">Privacy</a></div>
+      <div><h4>Support</h4><a href="https://wa.me/256762306675">WhatsApp</a><a href="#admin">Manager console</a></div>
+    </div>
+    <div class="base"><span>&copy; 2027 DeryCode Technologies. All rights reserved.</span></div>
+  </div>
+</footer>
+<script>window.NETWORK_API="https://solene-aed9a259.base44.app/functions/networkApi";</script>
+<script src="/network/network.js"></script>
+</body>
+</html>
